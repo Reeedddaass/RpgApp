@@ -1,0 +1,22 @@
+<div class="d-flex flex-column align-items-center">
+    <div id="dice" class="dice">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,3 93,27 93,73 50,97 7,73 7,27"
+                     fill="#6f42c1" stroke="#3d2470" stroke-width="3" />
+            <polygon points="50,22 76,66 24,66"
+                     fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+        </svg>
+        <div class="dice-number">@(Rolling ? "" : Value?.ToString() ?? "d20")</div>
+    </div>
+
+    <div id="roll-result" class="roll-result @ResultCss">
+        @(Rolling ? "Rolling..." : ResultText)
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool Rolling { get; set; }
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public string? ResultText { get; set; }
+    [Parameter] public string ResultCss { get; set; } = "";
+}

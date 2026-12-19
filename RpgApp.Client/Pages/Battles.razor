@@ -1,0 +1,260 @@
+@page "/battles"
+@inject GameApiClient Api
+
+<PageTitle>Battles</PageTitle>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger alert-dismissible">
+        @errorMessage
+        <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+    </div>
+}
+
+@if (loading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-3" style="height: calc(100vh - 6rem);">
+        <div class="card" style="max-height: 50%;">
+            <div class="card-body overflow-auto">
+                <h5 class="card-title">Statistics</h5>
+
+                @if (stats == null || stats.TotalBattles == 0)
+                {
+                    <p class="text-muted mb-0">Statistics will appear after the first battle.</p>
+                }
+                else
+                {
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Battles</div>
+                                <div class="fs-4 fw-bold">@stats.TotalBattles</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Attacks</div>
+                                <div class="fs-4 fw-bold">@stats.TotalAttacks</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Avg. attacks per battle</div>
+                                <div class="fs-4 fw-bold">@stats.AverageAttacksPerBattle.ToString("0.0")</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-2">
+                                <div class="small text-muted">Highest hit</div>
+                                <div class="fs-4 fw-bold">@stats.HighestHit</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 small">
+                        <div class="col-md-5">
+                            <h6>Damage by class</h6>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr><th>Class</th><th>Attacks</th><th>Hit %</th><th>Crits</th><th>Damage</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var c in stats.Classes)
+                                    {
+                                        <tr>
+                                            <td>@c.ClassName</td>
+                                            <td>@c.Attacks</td>
+                                            <td>@c.HitRate</td>
+                                            <td>@c.CriticalHits</td>
+                                            <td>@c.TotalDamage</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-md-4">
+                            <h6>Top damage dealers</h6>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr><th>Name</th><th>Class</th><th>Damage</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var d in stats.TopDamageDealers)
+                                    {
+                                        <tr>
+                                            <td>@d.Name</td>
+                                            <td>@d.ClassName</td>
+                                            <td>@d.TotalDamage</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="col-md-3">
+                            <h6>Teams</h6>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr><th>Team</th><th>W</th><th>D</th><th>L</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var t in stats.Teams)
+                                    {
+                                        <tr>
+                                            <td>@t.TeamName</td>
+                                            <td>@t.Wins</td>
+                                            <td>@t.Draws</td>
+                                            <td>@t.Losses</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="row g-3 flex-grow-1" style="min-height: 0;">
+            <div class="col-lg-5 h-100">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column" style="min-height: 0;">
+                        <h5 class="card-title">Battle history</h5>
+
+                        @if (!battles.Any())
+                        {
+                            <p class="text-muted">No battles yet. Go to the Arena and press Fight!</p>
+                        }
+                        else
+                        {
+                            <div class="list-group flex-grow-1 overflow-auto" style="min-height: 0;">
+                                @foreach (var battle in battles)
+                                {
+                                    <button type="button"
+                                            class="list-group-item list-group-item-action @(selected?.Id == battle.Id ? "active" : "")"
+                                            @onclick="() => SelectAsync(battle.Id)">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong>@(battle.PartyA?.Name ?? "?") vs @(battle.PartyB?.Name ?? "?")</strong>
+                                            <span class="badge @OutcomeBadge(battle)">@OutcomeText(battle)</span>
+                                        </div>
+                                        <small>@battle.Date.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</small>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7 h-100">
+                <div class="card h-100 overflow-hidden">
+                    @if (selected == null)
+                    {
+                        <div class="card-body text-muted">Select a battle to see its log.</div>
+                    }
+                    else
+                    {
+                        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                            <div class="me-auto">
+                                <strong>@selected.PartyA?.Name vs @selected.PartyB?.Name</strong>
+                                · @OutcomeText(selected)
+                                · @selected.RoundCount attacks
+                                · @selected.TotalDamage damage
+                                · @selected.CriticalHitCount crits
+                            </div>
+
+                            @if (confirmDelete)
+                            {
+                                <span class="small">Delete this battle?</span>
+                                <button class="btn btn-sm btn-danger" @onclick="DeleteAsync">Yes</button>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => confirmDelete = false">No</button>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-outline-primary" href="api/battles/@selected.Id/pdf" download>Export PDF</a>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => confirmDelete = true">Delete</button>
+                            }
+                        </div>
+
+                        <div class="flex-grow-1" style="min-height: 0;">
+                            <BattleLog Rounds="selected.Rounds" NewestFirst="false" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Battle> battles = new();
+    private Battle? selected;
+    private BattleStats? stats;
+    private bool loading = true;
+    private bool confirmDelete;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            battles = await Api.GetBattlesAsync();
+            stats = await Api.GetStatsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task SelectAsync(int id)
+    {
+        confirmDelete = false;
+        try
+        {
+            selected = await Api.GetBattleAsync(id);
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (selected == null)
+            return;
+
+        try
+        {
+            await Api.DeleteBattleAsync(selected.Id);
+            battles.RemoveAll(b => b.Id == selected.Id);
+            stats = await Api.GetStatsAsync();
+            selected = null;
+            confirmDelete = false;
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private static string OutcomeText(Battle battle) => battle.Outcome switch
+    {
+        BattleOutcome.TeamAWon => $"{battle.PartyA?.Name} won",
+        BattleOutcome.TeamBWon => $"{battle.PartyB?.Name} won",
+        _ => "Draw"
+    };
+
+    private static string OutcomeBadge(Battle battle) =>
+        battle.Outcome == BattleOutcome.Draw ? "bg-secondary" : "bg-success";
+}

@@ -1,0 +1,170 @@
+@inject GameApiClient Api
+
+<div class="border rounded p-2 h-100">
+    @if (editingName)
+    {
+        <div class="input-group input-group-sm mb-2">
+            <input class="form-control" @bind="newName" />
+            <button class="btn btn-outline-success" @onclick="SaveNameAsync">Save</button>
+            <button class="btn btn-outline-secondary" @onclick="() => editingName = false">Cancel</button>
+        </div>
+    }
+    else
+    {
+        <h5 class="mb-2" style="cursor: pointer" title="Click to rename" @onclick="StartEditName">
+            @Team.Name ✎
+        </h5>
+    }
+
+    @foreach (var member in Team.Members)
+    {
+        int? hp = BattleHp != null && BattleHp.TryGetValue(member.Id, out int value) ? value : null;
+
+        <div id="member-@member.Id" class="member-card border rounded px-2 py-1 mb-1 @MemberCss(member, hp)">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    @member.Name
+                    <small class="text-muted">Lv @member.Level @member.ClassName</small>
+                    @if (HitCharacterId == member.Id && LastDamage > 0)
+                    {
+                        <span class="damage-text">-@LastDamage</span>
+                    }
+                </span>
+
+                @if (hp != null)
+                {
+                    <small class="text-muted">@hp / @member.MaxHp</small>
+                }
+                else if (!Locked)
+                {
+                    <button class="btn btn-sm btn-link text-danger p-0" title="Remove"
+                            @onclick="() => RemoveAsync(member)">✕</button>
+                }
+            </div>
+
+            @if (hp != null)
+            {
+                <div class="progress mt-1" style="height: 6px;">
+                    <div class="progress-bar bg-danger" style="width: @(hp.Value * 100 / member.MaxHp)%;"></div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (Locked) { }
+    else if (Team.IsFull)
+    {
+        <small class="text-muted">Team is full (@Party.MaxSize / @Party.MaxSize)</small>
+    }
+    else if (picking)
+    {
+        if (!AvailableCharacters.Any())
+        {
+            <small class="text-muted">No free characters. Create a new one or remove someone from the other team.</small>
+            <button class="btn btn-sm btn-link p-0 ms-1" @onclick="() => picking = false">OK</button>
+        }
+        else
+        {
+            <select class="form-select form-select-sm" @onchange="AddAsync">
+                <option value="">Choose a character...</option>
+                @foreach (var c in AvailableCharacters)
+                {
+                    <option value="@c.Id">@c.Name (@c.ClassName)</option>
+                }
+            </select>
+        }
+    }
+    else
+    {
+        <button class="btn btn-sm btn-outline-primary w-100" @onclick="() => picking = true">+ Add</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Party Team { get; set; } = default!;
+
+    [Parameter]
+    public IEnumerable<Character> AvailableCharacters { get; set; } = Enumerable.Empty<Character>();
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnError { get; set; }
+
+    // Battle display
+    [Parameter] public IReadOnlyDictionary<int, int>? BattleHp { get; set; }
+    [Parameter] public int? ActiveCharacterId { get; set; }
+    [Parameter] public int? HitCharacterId { get; set; }
+    [Parameter] public int LastDamage { get; set; }
+    [Parameter] public bool Locked { get; set; }
+
+    private bool editingName;
+    private string newName = "";
+    private bool picking;
+
+    private string MemberCss(Character member, int? hp)
+    {
+        if (hp == 0)
+            return "dead";
+        if (ActiveCharacterId == member.Id)
+            return "attacking";
+        return "";
+    }
+
+    private void StartEditName()
+    {
+        if (Locked)
+            return;
+        newName = Team.Name;
+        editingName = true;
+    }
+
+    private async Task SaveNameAsync()
+    {
+        string oldName = Team.Name;
+        try
+        {
+            Team.Name = newName;
+            await Api.UpdatePartyAsync(Team);
+            editingName = false;
+            await OnChanged.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            Team.Name = oldName;
+            await OnError.InvokeAsync(ex.Message);
+        }
+    }
+
+    private async Task AddAsync(ChangeEventArgs e)
+    {
+        picking = false;
+        if (!int.TryParse(e.Value?.ToString(), out int characterId))
+            return;
+
+        try
+        {
+            await Api.AddMemberAsync(Team.Id, characterId);
+            await OnChanged.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            await OnError.InvokeAsync(ex.Message);
+        }
+    }
+
+    private async Task RemoveAsync(Character member)
+    {
+        try
+        {
+            await Api.RemoveMemberAsync(Team.Id, member.Id);
+            await OnChanged.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            await OnError.InvokeAsync(ex.Message);
+        }
+    }
+}

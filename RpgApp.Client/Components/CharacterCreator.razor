@@ -1,0 +1,286 @@
+@using RpgApp.Shared.Exceptions
+@inject GameApiClient Api
+
+@if (!loaded)
+{
+    <div class="card h-100">
+        <div class="card-body">
+            @if (errorMessage != null)
+            {
+                <div class="alert alert-danger py-1 small">@errorMessage</div>
+            }
+            else
+            {
+                <p>Loading...</p>
+            }
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="OnCancel">Back</button>
+        </div>
+    </div>
+}
+else
+{
+    <EditForm Model="preview" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        <div class="card h-100">
+            <div class="card-body overflow-auto" style="min-height: 0;">
+                <div class="d-flex align-items-center mb-3">
+                    <h5 class="card-title me-auto mb-0">@(IsEditMode ? "Edit character" : "New character")</h5>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="OnCancel">Back</button>
+                </div>
+
+                @if (errorMessage != null)
+                {
+                    <div class="alert alert-danger py-1 small">@errorMessage</div>
+                }
+
+                <label class="form-label small mb-1">Name</label>
+                <div class="input-group input-group-sm mb-1">
+                    <InputText class="form-control" @bind-Value="preview.Name" placeholder="Thorgar" />
+                    <button type="button" class="btn btn-outline-secondary" title="Random name" @onclick="RandomizeName">🎲</button>
+                </div>
+                <ValidationMessage For="() => preview.Name" class="small" />
+
+                <label class="form-label small mb-1 mt-2 d-block">Class</label>
+                @foreach (var cls in Classes)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="characterClass" id="cls-@cls"
+                               checked="@(selectedClass == cls)" disabled="@IsEditMode"
+                               @onchange="() => ChangeClass(cls)" />
+                        <label class="form-check-label small" for="cls-@cls">@cls</label>
+                    </div>
+                }
+                
+                <div class="row g-2 mt-1">
+                    <div class="col-7">
+                        <label class="form-label small mb-1">Race</label>
+                        <InputSelect class="form-select form-select-sm" @bind-Value="preview.Race">
+                            @foreach (var race in Enum.GetValues<Race>())
+                            {
+                                <option value="@race">@race</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small mb-1">Level</label>
+                        @if (IsEditMode)
+                        {
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control" value="@preview.Level" disabled />
+                                <button type="button" class="btn btn-outline-primary" @onclick="LevelUp">Level up</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <input type="number" class="form-control form-control-sm" min="1" max="@Character.MaxLevel"
+                                   @bind="level" @bind:after="Rebuild" />
+                        }
+                    </div>
+                </div>
+
+                @if (preview is Warrior)
+                {
+                    <label class="form-label small mb-1 mt-2">Armor rating: <strong>@armorRating</strong></label>
+                    <input type="range" class="form-range" min="0" max="10"
+                           @bind="armorRating" @bind:event="oninput" @bind:after="OnArmorChanged" />
+                }
+
+                <div class="d-flex justify-content-between small mt-3 mb-1">
+                    <span>Stats</span>
+                    <span>Points left: <strong>@preview.UnspentPoints</strong></span>
+                </div>
+                <table class="table table-sm small mb-2">
+                    <tbody>
+                        @foreach (var stat in Enum.GetValues<Stat>())
+                        {
+                            <tr>
+                                <td>@stat</td>
+                                <td class="text-muted" title="Base">@preview.GetBaseStat(stat)</td>
+                                <td title="With race and class bonus"><strong>@preview.GetEffectiveStat(stat)</strong></td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" @onclick="() => Refund(stat)">−</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" @onclick="() => Spend(stat)">+</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="small text-muted mb-3">
+                    HP @preview.MaxHp · Defense @preview.Defense · Attack @FormatBonus(preview.AttackBonus) ·
+                    d@(preview.DamageDie) · Crit @(preview.CritThreshold)+
+                    @if (preview is Mage mage)
+                    {
+                        <span> · Mana @mage.MaxMana</span>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-success w-100" disabled="@saving">
+                    @(IsEditMode ? "Save" : "Create")
+                </button>
+            </div>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public Character? Existing { get; set; }
+
+    [Parameter]
+    public EventCallback OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private static readonly string[] Classes = { "Warrior", "Mage", "Rogue" };
+
+    private static readonly string[] RandomNames =
+    {
+        "Thorgar", "Elowen", "Vex", "Grukk", "Lyra", "Brom", "Sylvara",
+        "Kael", "Mira", "Dorn", "Isolde", "Fenwick", "Ragna", "Zephyr"
+    };
+
+    private Character preview = new Warrior();
+    private string selectedClass = "Warrior";
+    private int level = 1;
+    private int armorRating = 2;
+    private string? errorMessage;
+    private bool saving;
+    private bool loaded;
+
+    private bool IsEditMode => Existing != null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsEditMode)
+        {
+            Rebuild();
+            loaded = true;
+            return;
+        }
+
+        try
+        {
+            Character? fromServer = await Api.GetCharacterAsync(Existing!.Id);
+            if (fromServer == null)
+            {
+                errorMessage = "Character not found.";
+                return;
+            }
+
+            preview = fromServer;
+            selectedClass = preview.ClassName;
+            level = preview.Level;
+            if (preview is Warrior warrior)
+                armorRating = warrior.ArmorRating;
+
+            loaded = true;
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void ChangeClass(string cls)
+    {
+        selectedClass = cls;
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        if (IsEditMode)
+            return;
+
+        level = Math.Clamp(level, 1, Character.MaxLevel);
+        string name = preview.Name;
+        Race race = preview.Race;
+
+        preview = selectedClass switch
+        {
+            "Warrior" => new Warrior(name, race, level, armorRating),
+            "Mage" => new Mage(name, race, level),
+            _ => new Rogue(name, race, level)
+        };
+
+        errorMessage = null;
+    }
+
+    private void LevelUp()
+    {
+        try
+        {
+            preview.LevelUp();
+            errorMessage = null;
+        }
+        catch (GameException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void OnArmorChanged()
+    {
+        if (preview is Warrior warrior)
+            warrior.ArmorRating = armorRating;
+    }
+
+    private void Spend(Stat stat)
+    {
+        try
+        {
+            preview.SpendPoint(stat);
+            errorMessage = null;
+        }
+        catch (GameException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void Refund(Stat stat)
+    {
+        try
+        {
+            preview.RefundPoint(stat);
+            errorMessage = null;
+        }
+        catch (GameException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void RandomizeName()
+    {
+        preview.Name = RandomNames[Random.Shared.Next(RandomNames.Length)];
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            if (IsEditMode)
+                await Api.UpdateCharacterAsync(preview);    // PUT
+            else
+                await Api.CreateCharacterAsync(preview);    // POST
+
+            await OnSaved.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private static string FormatBonus(int bonus) => bonus >= 0 ? $"+{bonus}" : bonus.ToString();
+}

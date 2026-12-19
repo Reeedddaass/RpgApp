@@ -1,0 +1,109 @@
+@inject GameApiClient Api
+
+<div class="card h-100">
+    <div class="card-body overflow-auto" style="min-height: 0;">
+        <div class="d-flex align-items-center mb-1">
+            <h5 class="card-title me-auto mb-0">@Hero.Name</h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="OnBack">Back</button>
+        </div>
+
+        <div class="text-muted small mb-3">
+            Level @Hero.Level @Hero.Race @Hero.ClassName · @(TeamName ?? "No team")
+        </div>
+
+        @if (errorMessage != null)
+        {
+            <div class="alert alert-danger py-1 small">@errorMessage</div>
+        }
+
+        <table class="table table-sm small">
+            <thead>
+                <tr><th>Stat</th><th>Base</th><th>Total</th><th>Modifier</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var stat in Enum.GetValues<Stat>())
+                {
+                    int total = Hero.GetEffectiveStat(stat);
+                    <tr>
+                        <td>@stat</td>
+                        <td class="text-muted">@Hero.GetBaseStat(stat)</td>
+                        <td><strong>@total</strong></td>
+                        <td>@FormatBonus(Character.GetModifier(total))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Hero.UnspentPoints > 0)
+        {
+            <div class="alert alert-warning py-1 small">@Hero.UnspentPoints unspent points - press Edit to spend them.</div>
+        }
+
+        <h6 class="small fw-bold">Combat</h6>
+        <ul class="list-unstyled small mb-3">
+            <li>HP: <strong>@Hero.MaxHp</strong></li>
+            <li>Defense: <strong>@Hero.Defense</strong></li>
+            <li>Attack bonus: <strong>@FormatBonus(Hero.AttackBonus)</strong></li>
+            <li>Damage die: <strong>d@(Hero.DamageDie)</strong></li>
+            <li>Critical hit on: <strong>@Hero.CritThreshold-20</strong></li>
+
+            @if (Hero is Warrior warrior)
+            {
+                <li>Armor rating: <strong>@warrior.ArmorRating</strong> (reduces every hit)</li>
+            }
+            else if (Hero is Mage mage)
+            {
+                <li>Mana: <strong>@mage.MaxMana</strong> (spell costs @Mage.SpellCost)</li>
+            }
+            else if (Hero is Rogue)
+            {
+                <li>Sneak attack: 3 damage dice on a critical hit</li>
+            }
+        </ul>
+
+        <div class="d-flex gap-2">
+            @if (confirmDelete)
+            {
+                <span class="small align-self-center me-auto">Delete @Hero.Name?</span>
+                <button type="button" class="btn btn-sm btn-danger" @onclick="DeleteAsync">Yes, delete</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => confirmDelete = false">No</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary flex-grow-1" @onclick="OnEdit">Edit</button>
+                <button type="button" class="btn btn-outline-danger" @onclick="() => confirmDelete = true">Delete</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Character Hero { get; set; } = default!;
+
+    [Parameter]
+    public string? TeamName { get; set; }
+
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnDeleted { get; set; }
+
+    private bool confirmDelete;
+    private string? errorMessage;
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Api.DeleteCharacterAsync(Hero.Id);
+            await OnDeleted.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            errorMessage = ex.Message;
+            confirmDelete = false;
+        }
+    }
+
+    private static string FormatBonus(int bonus) => bonus >= 0 ? $"+{bonus}" : bonus.ToString();
+}

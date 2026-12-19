@@ -1,0 +1,27 @@
+<div class="card-body d-flex flex-column h-100">
+    <h5 class="card-title">Battle log</h5>
+
+    <div class="flex-grow-1 overflow-auto small">
+        @if (!Rounds.Any())
+        {
+            <p class="text-muted">No battle yet. Add characters to both teams and press Fight!</p>
+        }
+        else
+        {
+            @foreach (var round in NewestFirst ? Rounds.Reverse() : Rounds)
+            {
+                <div class="border-bottom py-1">
+                    <strong>#@round.RoundNumber</strong> @round.GetDescription()
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<BattleRound> Rounds { get; set; } = Enumerable.Empty<BattleRound>();
+    
+    [Parameter]
+    public bool NewestFirst { get; set; } = true;
+}
