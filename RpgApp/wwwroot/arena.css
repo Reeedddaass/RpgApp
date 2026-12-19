@@ -79,8 +79,8 @@
 }
 
 .member-card.attacking {
-    border-color: #0d6efd !important;
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    border-color: #8a6ad8 !important;
+    box-shadow: 0 0 0 3px rgba(138, 106, 216, 0.5);
 }
 
 .member-card.hit-flash {
@@ -89,8 +89,8 @@
 
 @keyframes hit-flash {
     0% {
-        background-color: #f8d7da;
-        transform: translateX(0);
+        background-color: rgba(220, 53, 69, 0.45); 
+        transform: translateX(0); 
     }
     20% {
         transform: translateX(-5px);

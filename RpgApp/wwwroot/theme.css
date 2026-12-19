@@ -1,0 +1,104 @@
+/*  Base colors */
+[data-bs-theme="dark"] {
+    --bs-body-bg: #17122a;
+    --bs-body-color: #e6e0f5;
+    --bs-secondary-color: #a99cc9;
+    --bs-border-color: #3d3163;
+    --bs-tertiary-bg: #221a3d;
+    --bs-emphasis-color: #ffffff;
+}
+
+/* Font */
+.card-title,
+.navbar-brand,
+.btn,
+.badge,
+.dice-number,
+.roll-result {
+    font-family: 'Pixelify Sans', system-ui, sans-serif;
+    letter-spacing: 0.03em;
+}
+
+/* Cards */
+.card {
+    --bs-card-bg: #211939;
+    --bs-card-border-color: #3d3163;
+    --bs-card-cap-bg: #2a2048;
+}
+
+/* Lists */
+.list-group {
+    --bs-list-group-bg: #1d1633;
+    --bs-list-group-border-color: #3d3163;
+    --bs-list-group-action-hover-bg: #2d2350;
+    --bs-list-group-action-hover-color: #ffffff;
+    --bs-list-group-active-bg: #6d4bc3;
+    --bs-list-group-active-border-color: #6d4bc3;
+}
+
+/* Tables */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #3d3163;
+}
+
+.form-control,
+.form-select {
+    background-color: #1d1633;
+    border-color: #4a3c78;
+    color: #e6e0f5;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #8a6ad8;
+    box-shadow: 0 0 0 0.2rem rgba(138, 106, 216, 0.35);
+}
+
+/* Buttons */
+.btn-primary {
+    --bs-btn-bg: #6d4bc3;
+    --bs-btn-border-color: #6d4bc3;
+    --bs-btn-hover-bg: #5a3aa8;
+    --bs-btn-hover-border-color: #5a3aa8;
+    --bs-btn-active-bg: #4a2f8c;
+    --bs-btn-active-border-color: #4a2f8c;
+    --bs-btn-disabled-bg: #6d4bc3;
+    --bs-btn-disabled-border-color: #6d4bc3;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #b49cf0;
+    --bs-btn-border-color: #6d4bc3;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #6d4bc3;
+    --bs-btn-hover-border-color: #6d4bc3;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #5a3aa8;
+    --bs-btn-active-border-color: #5a3aa8;
+}
+
+/* Navbar */
+.app-navbar {
+    background-color: #100b1e;
+    border-bottom: 1px solid #3d3163;
+}
+
+.app-navbar .navbar-brand {
+    color: #e6e0f5;
+    font-size: 1.4rem;
+}
+
+.app-navbar .nav-link {
+    color: #a99cc9;
+    border-bottom: 2px solid transparent;
+}
+
+.app-navbar .nav-link:hover {
+    color: #ffffff;
+}
+
+.app-navbar .nav-link.active {
+    color: #ffffff;
+    border-bottom-color: #8a6ad8;
+}
