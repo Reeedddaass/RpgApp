@@ -36,7 +36,7 @@ else
 
                 <label class="form-label small mb-1">Name</label>
                 <div class="input-group input-group-sm mb-1">
-                    <InputText class="form-control" @bind-Value="preview.Name" placeholder="Thorgar"/>
+                    <InputText class="form-control" @bind-Value="preview.Name"/>
                     <button type="button" class="btn btn-outline-secondary" title="Random name"
                             @onclick="RandomizeName">🎲
                     </button>
@@ -140,10 +140,30 @@ else
 
     private static readonly string[] Classes = { "Warrior", "Mage", "Rogue" };
 
-    private static readonly string[] RandomNames =
+    private static readonly string[] HumanNames =
     {
-        "Thorgar", "Elowen", "Vex", "Grukk", "Lyra", "Brom", "Sylvara",
-        "Kael", "Mira", "Dorn", "Isolde", "Fenwick", "Ragna", "Zephyr"
+        "Aldric", "Brom", "Cedric", "Kael", "Mira", "Isolde", "Roland", "Elena", "Garrett", "Seraphine",
+        "Henry", "Charles", "Alexander", "Marcus", "Cithreth", "Dayereth", "Isabella", "Helen", "Anne", "Rose"
+    };
+    private static readonly string[] ElfNames = 
+    { 
+        "Elowen", "Sylvara", "Thalion", "Aerendil", "Lyra", "Faelar", "Ithilwen", "Caelum", "Naeris", "Galadrin",
+        "Adran", "Aramil", "Aelar", "Dayereth", "Naal", "Adrie", "Shava", "Jelenneth", "Ahvna", "Ilyndra"
+    };
+    private static readonly string[] DwarfNames =
+    {
+        "Thorgar", "Dorn", "Balin", "Gimrik", "Hilda", "Durgan", "Brakka", "Thrain", "Helga", "Orsik",
+        "Diesa", "Ilde", "Kathra", "Vistra", "Gyre", "Rangrim", "Vondal", "Gardain", "Alberich", "Adrik"
+    };
+    private static readonly string[] OrcNames =
+    {
+        "Grukk", "Ragna", "Thrak", "Murgash", "Ugra", "Krull", "Gorza", "Brakk", "Urzog", "Shagra",
+        "Henk", "Krusk", "Bolgrath", "Imsh", "Shump", "Ovak", "Volen", "Sutha", "Usha", "Morkha"
+    };
+    private static readonly string[] HalflingNames =
+    {
+        "Fenwick", "Pip", "Rosie", "Merry", "Tobold", "Daisy", "Bungo", "Lily", "Milo", "Poppy",
+        "Alton", "Reed", "Cade", "Wellby", "Perrin", "Euphemia", "Callie", "Bree", "Shaena", "Portia"
     };
 
     private Character preview = new Warrior();
@@ -260,7 +280,17 @@ else
 
     private void RandomizeName()
     {
-        preview.Name = RandomNames[Random.Shared.Next(RandomNames.Length)];
+        string[] names = preview.Race switch
+        {
+            Race.Human => HumanNames,
+            Race.Elf => ElfNames,
+            Race.Dwarf => DwarfNames,
+            Race.Orc => OrcNames,
+            Race.Halfling => HalflingNames,
+            _ => HumanNames
+        };
+
+        preview.Name = names[Random.Shared.Next(names.Length)];
     }
 
     private async Task SaveAsync()

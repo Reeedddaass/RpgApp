@@ -48,11 +48,6 @@ public class Party
         return Members.Remove(character);
     }
 
-    public int GetTotalLevel()
-    {
-        return Members.Sum(character => character.Level);
-    }
-
     public double GetAverageLevel()
     {
         if (Members.Count == 0) return 0;

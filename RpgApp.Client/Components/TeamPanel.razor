@@ -11,9 +11,17 @@
     }
     else
     {
-        <h5 class="mb-2" style="cursor: pointer" title="Click to rename" @onclick="StartEditName">
-            @Team.Name ✎
-        </h5>
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <h5 class="mb-0" style="cursor: pointer" title="Click to rename" @onclick="StartEditName">
+                @Team.Name ✎
+            </h5>
+            @if (Team.Members.Any())
+            {
+                <small class="text-muted" title="Average level of team members">
+                    avg. Lv @Team.GetAverageLevel().ToString("0.0")
+                </small>
+            }
+        </div>
     }
 
     @foreach (var member in Team.Members)
