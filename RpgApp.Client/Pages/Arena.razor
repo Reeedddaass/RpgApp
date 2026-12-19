@@ -46,8 +46,8 @@ else if (teamA != null && teamB != null)
             }
         </div>
 
-        <div class="col-lg-8 h-100 d-flex flex-column gap-3">
-            <div class="card" style="min-height: 45%;">
+        <div class="col-lg-8 h-100 d-flex flex-column gap-3 overflow-auto">
+            <div class="card flex-shrink-0" style="min-height: 45%;">
                 <div class="card-body d-flex flex-column">
 
                     <h5 class="card-title">Teams</h5>
@@ -92,6 +92,10 @@ else if (teamA != null && teamB != null)
                             <button class="btn btn-outline-secondary" @onclick="() => skipRequested = true">Skip
                             </button>
                         }
+                        @if (!battleRunning && battleHp != null)
+                        {
+                            <button class="btn btn-outline-primary" @onclick="ResetBattleView">New battle</button>
+                        }
                     </div>
 
                     @if (battleSummary != null)
@@ -101,7 +105,7 @@ else if (teamA != null && teamB != null)
                 </div>
             </div>
 
-            <div class="card flex-grow-1 overflow-hidden" style="min-height: 0;">
+            <div class="card flex-grow-1 overflow-hidden" style="min-height: 250px;">
                 <BattleLog Rounds="visibleRounds"/>
             </div>
         </div>
@@ -309,5 +313,16 @@ else if (teamA != null && teamB != null)
         if (teamB != null && character.PartyId == teamB.Id) return teamB.Name;
         return null;
     }
-
+    
+    private void ResetBattleView()
+    {
+        battleHp = null;
+        activeId = null;
+        hitId = null;
+        lastDamage = 0;
+        diceValue = null;
+        resultText = null;
+        battleSummary = null;
+        visibleRounds = new List<BattleRound>();
+    }
 }

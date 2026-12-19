@@ -25,10 +25,6 @@ public class AppDbContext : DbContext
             .HasValue<Rogue>("Rogue");
 
         modelBuilder.Entity<Character>()
-            .Property(c => c.Gold)
-            .HasConversion<double>();
-
-        modelBuilder.Entity<Character>()
             .HasOne(c => c.Party)
             .WithMany(p => p.Members)
             .HasForeignKey(c => c.PartyId)

@@ -26,7 +26,7 @@ public class Mage : Character
 
     [JsonInclude] public int Mana { get; private set; }
 
-    public int MaxMana => 20 + EffectiveIntelligence * 5;
+    public int MaxMana => 10 + EffectiveIntelligence * 2;
 
     public override string ClassName => "Mage";
     public override int DamageDie => 8;

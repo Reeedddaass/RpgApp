@@ -40,7 +40,7 @@ public class Warrior : Character
 
     public override void TakeDamage(int amount)
     {
-        var reducedDamage = Math.Max(1, amount - ArmorRating);
+        var reducedDamage = Math.Max(1, amount - ArmorRating / 2);
         base.TakeDamage(reducedDamage);
     }
 

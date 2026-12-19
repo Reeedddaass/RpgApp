@@ -53,9 +53,6 @@ public abstract partial class Character : IDamageable
 
     public Race Race { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000", ErrorMessage = "Gold must be between 0 and 1,000,000.")]
-    public decimal Gold { get; set; }
-
     public DateTime CreatedAt { get; set; }
 
     public int Level
@@ -89,7 +86,7 @@ public abstract partial class Character : IDamageable
     public int EffectiveIntelligence => Intelligence + GetRaceBonus().Int + GetClassBonus().Int;
     public int EffectiveConstitution => Constitution + GetRaceBonus().Con + GetClassBonus().Con;
 
-    public int MaxHp => 30 + EffectiveConstitution * 5 + Level * 5;
+    public int MaxHp => 10 + EffectiveConstitution + Level * 5;
 
     public abstract string ClassName { get; }
 

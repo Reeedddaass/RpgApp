@@ -128,9 +128,6 @@ namespace RpgApp.Migrations
                     b.Property<int>("Dexterity")
                         .HasColumnType("INTEGER");
 
-                    b.Property<double>("Gold")
-                        .HasColumnType("REAL");
-
                     b.Property<int>("Intelligence")
                         .HasColumnType("INTEGER");
 
