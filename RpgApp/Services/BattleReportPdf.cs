@@ -10,17 +10,17 @@ public static class BattleReportPdf
 {
     public static byte[] Generate(Battle battle)
     {
-        string teamA = battle.PartyA?.Name ?? "Team A";
-        string teamB = battle.PartyB?.Name ?? "Team B";
+        var teamA = battle.PartyA?.Name ?? "Team A";
+        var teamB = battle.PartyB?.Name ?? "Team B";
 
-        string result = battle.Outcome switch
+        var result = battle.Outcome switch
         {
             BattleOutcome.TeamAWon => $"{teamA} won",
             BattleOutcome.TeamBWon => $"{teamB} won",
             _ => "Draw"
         };
 
-        List<BattleRound> rounds = battle.Rounds.OrderBy(r => r.RoundNumber).ToList();
+        var rounds = battle.Rounds.OrderBy(r => r.RoundNumber).ToList();
 
         return Document.Create(container =>
         {
@@ -45,7 +45,9 @@ public static class BattleReportPdf
                     column.Item().Background(Colors.Grey.Lighten3).Padding(10).Column(summary =>
                     {
                         summary.Item().Text($"Result: {result}").FontSize(13).Bold();
-                        summary.Item().Text($"Attacks: {battle.RoundCount}   ·   Total damage: {battle.TotalDamage}   ·   Critical hits: {battle.CriticalHitCount}");
+                        summary.Item()
+                            .Text(
+                                $"Attacks: {battle.RoundCount}   ·   Total damage: {battle.TotalDamage}   ·   Critical hits: {battle.CriticalHitCount}");
                     });
 
                     column.Item().Table(table =>
@@ -64,7 +66,7 @@ public static class BattleReportPdf
                             header.Cell().Element(HeaderCell).AlignRight().Text("Damage").Bold();
                         });
 
-                        foreach (BattleRound round in rounds)
+                        foreach (var round in rounds)
                         {
                             string color = round.IsCritical ? Colors.Red.Darken2 : Colors.Black;
 
@@ -86,9 +88,13 @@ public static class BattleReportPdf
         }).GeneratePdf();
     }
 
-    private static IContainer HeaderCell(IContainer container) =>
-        container.BorderBottom(1).BorderColor(Colors.Grey.Darken1).PaddingVertical(4);
+    private static IContainer HeaderCell(IContainer container)
+    {
+        return container.BorderBottom(1).BorderColor(Colors.Grey.Darken1).PaddingVertical(4);
+    }
 
-    private static IContainer BodyCell(IContainer container) =>
-        container.BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).PaddingVertical(3);
+    private static IContainer BodyCell(IContainer container)
+    {
+        return container.BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).PaddingVertical(3);
+    }
 }

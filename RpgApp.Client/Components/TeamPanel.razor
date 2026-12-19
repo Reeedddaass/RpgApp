@@ -4,7 +4,7 @@
     @if (editingName)
     {
         <div class="input-group input-group-sm mb-2">
-            <input class="form-control" @bind="newName" />
+            <input class="form-control" @bind="newName"/>
             <button class="btn btn-outline-success" @onclick="SaveNameAsync">Save</button>
             <button class="btn btn-outline-secondary" @onclick="() => editingName = false">Cancel</button>
         </div>
@@ -18,7 +18,7 @@
 
     @foreach (var member in Team.Members)
     {
-        int? hp = BattleHp != null && BattleHp.TryGetValue(member.Id, out int value) ? value : null;
+        int? hp = BattleHp != null && BattleHp.TryGetValue(member.Id, out var value) ? value : null;
 
         <div id="member-@member.Id" class="member-card border rounded px-2 py-1 mb-1 @MemberCss(member, hp)">
             <div class="d-flex justify-content-between align-items-center">
@@ -38,7 +38,8 @@
                 else if (!Locked)
                 {
                     <button class="btn btn-sm btn-link text-danger p-0" title="Remove"
-                            @onclick="() => RemoveAsync(member)">✕</button>
+                            @onclick="() => RemoveAsync(member)">✕
+                    </button>
                 }
             </div>
 
@@ -51,7 +52,9 @@
         </div>
     }
 
-    @if (Locked) { }
+    @if (Locked)
+    {
+    }
     else if (Team.IsFull)
     {
         <small class="text-muted">Team is full (@Party.MaxSize / @Party.MaxSize)</small>
@@ -60,7 +63,8 @@
     {
         if (!AvailableCharacters.Any())
         {
-            <small class="text-muted">No free characters. Create a new one or remove someone from the other team.</small>
+            <small class="text-muted">No free characters. Create a new one or remove someone from the other
+                team.</small>
             <button class="btn btn-sm btn-link p-0 ms-1" @onclick="() => picking = false">OK</button>
         }
         else
@@ -81,17 +85,13 @@
 </div>
 
 @code {
-    [Parameter, EditorRequired]
-    public Party Team { get; set; } = default!;
+    [Parameter][EditorRequired] public Party Team { get; set; } = default!;
 
-    [Parameter]
-    public IEnumerable<Character> AvailableCharacters { get; set; } = Enumerable.Empty<Character>();
+    [Parameter] public IEnumerable<Character> AvailableCharacters { get; set; } = Enumerable.Empty<Character>();
 
-    [Parameter]
-    public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
 
-    [Parameter]
-    public EventCallback<string> OnError { get; set; }
+    [Parameter] public EventCallback<string> OnError { get; set; }
 
     // Battle display
     [Parameter] public IReadOnlyDictionary<int, int>? BattleHp { get; set; }
@@ -123,7 +123,7 @@
 
     private async Task SaveNameAsync()
     {
-        string oldName = Team.Name;
+        var oldName = Team.Name;
         try
         {
             Team.Name = newName;
@@ -141,7 +141,7 @@
     private async Task AddAsync(ChangeEventArgs e)
     {
         picking = false;
-        if (!int.TryParse(e.Value?.ToString(), out int characterId))
+        if (!int.TryParse(e.Value?.ToString(), out var characterId))
             return;
 
         try
@@ -167,4 +167,5 @@
             await OnError.InvokeAsync(ex.Message);
         }
     }
+
 }

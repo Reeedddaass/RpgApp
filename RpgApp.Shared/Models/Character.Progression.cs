@@ -5,23 +5,29 @@ namespace RpgApp.Shared.Models;
 
 public abstract partial class Character
 {
-    public int GetBaseStat(Stat stat) => stat switch
+    public int GetBaseStat(Stat stat)
     {
-        Stat.Strength => Strength,
-        Stat.Intelligence => Intelligence,
-        Stat.Dexterity => Dexterity,
-        Stat.Constitution => Constitution,
-        _ => throw new ArgumentOutOfRangeException(nameof(stat))
-    };
-    
-    public int GetEffectiveStat(Stat stat) => stat switch
+        return stat switch
+        {
+            Stat.Strength => Strength,
+            Stat.Intelligence => Intelligence,
+            Stat.Dexterity => Dexterity,
+            Stat.Constitution => Constitution,
+            _ => throw new ArgumentOutOfRangeException(nameof(stat))
+        };
+    }
+
+    public int GetEffectiveStat(Stat stat)
     {
-        Stat.Strength => EffectiveStrength,
-        Stat.Intelligence => EffectiveIntelligence,
-        Stat.Dexterity => EffectiveDexterity,
-        Stat.Constitution => EffectiveConstitution,
-        _ => throw new ArgumentOutOfRangeException(nameof(stat))
-    };
+        return stat switch
+        {
+            Stat.Strength => EffectiveStrength,
+            Stat.Intelligence => EffectiveIntelligence,
+            Stat.Dexterity => EffectiveDexterity,
+            Stat.Constitution => EffectiveConstitution,
+            _ => throw new ArgumentOutOfRangeException(nameof(stat))
+        };
+    }
 
     private void SetBaseStat(Stat stat, int value)
     {
@@ -46,13 +52,13 @@ public abstract partial class Character
 
     public void SpendPoint(Stat stat)
     {
-        if (UnspentPoints <= 0) 
+        if (UnspentPoints <= 0)
             throw new GameException("No unspent points available");
-            
-        int statValue = GetBaseStat(stat);
+
+        var statValue = GetBaseStat(stat);
         if (statValue >= MaxStat)
             throw new GameException($"{stat} is already at maximum.");
-        
+
         SetBaseStat(stat, ++statValue);
         UnspentPoints--;
         RestoreToFull();
@@ -60,29 +66,30 @@ public abstract partial class Character
 
     public void RefundPoint(Stat stat)
     {
-        int statValue = GetBaseStat(stat);
+        var statValue = GetBaseStat(stat);
         if (statValue <= BaseStat)
             throw new GameException($"{stat} cannot go below {BaseStat}");
-        
+
         SetBaseStat(stat, --statValue);
         UnspentPoints++;
         RestoreToFull();
     }
-    
+
     public void ValidatePointAllocation()
     {
         if (Strength < BaseStat || Strength > MaxStat ||
             Dexterity < BaseStat || Dexterity > MaxStat ||
             Intelligence < BaseStat || Intelligence > MaxStat ||
             Constitution < BaseStat || Constitution > MaxStat)
-        { throw new GameException("Stats must be between 10 and 20."); }
+            throw new GameException("Stats must be between 10 and 20.");
 
-        int spent = (Strength - BaseStat) + (Dexterity - BaseStat) + (Intelligence - BaseStat) + (Constitution - BaseStat);
-        int expected = (Level - 1) * PointsPerLevel;
+        var spent = Strength - BaseStat + (Dexterity - BaseStat) + (Intelligence - BaseStat) +
+                    (Constitution - BaseStat);
+        var expected = (Level - 1) * PointsPerLevel;
 
         if (spent + UnspentPoints != expected)
-        { throw new GameException($"Invalid stat points: level {Level} gives {expected} points, but {spent + UnspentPoints} were used."); }
-        if (UnspentPoints < 0) 
-        { throw new  GameException("Unspent points cannot be negative."); }
+            throw new GameException(
+                $"Invalid stat points: level {Level} gives {expected} points, but {spent + UnspentPoints} were used.");
+        if (UnspentPoints < 0) throw new GameException("Unspent points cannot be negative.");
     }
 }

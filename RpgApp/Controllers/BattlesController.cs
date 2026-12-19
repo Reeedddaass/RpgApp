@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RpgApp.Data;
+using RpgApp.Services;
 using RpgApp.Shared.Exceptions;
 using RpgApp.Shared.Interfaces;
 using RpgApp.Shared.Models;
-using RpgApp.Services;
 
 namespace RpgApp.Controllers;
 
@@ -26,12 +26,12 @@ public class BattlesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<Battle>>> GetAll()
     {
-        List<Battle> battle = await  _db.Battles
+        var battle = await _db.Battles
             .Include(b => b.PartyA)
             .Include(b => b.PartyB)
             .OrderByDescending(b => b.Date)
-            .ToListAsync<Battle>();
-        
+            .ToListAsync();
+
         return battle;
     }
 
@@ -39,21 +39,22 @@ public class BattlesController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Battle>> GetById(int id)
     {
-        Battle? battle = await _db.Battles
+        var battle = await _db.Battles
             .Include(b => b.PartyA)
             .Include(b => b.PartyB)
             .Include(b => b.Rounds.OrderBy(r => r.RoundNumber))
             .FirstOrDefaultAsync(b => b.Id == id);
 
-        if (battle == null) { return NotFound(); }
-        else { return battle; }
+        if (battle == null) return NotFound();
+
+        return battle;
     }
-    
+
     // GET api/battles/#/pdf
     [HttpGet("{id:int}/pdf")]
     public async Task<IActionResult> GetPdf(int id)
     {
-        Battle? battle = await _db.Battles
+        var battle = await _db.Battles
             .Include(b => b.PartyA)
             .Include(b => b.PartyB)
             .Include(b => b.Rounds.OrderBy(r => r.RoundNumber))
@@ -62,7 +63,7 @@ public class BattlesController : ControllerBase
         if (battle == null)
             return NotFound();
 
-        byte[] pdf = BattleReportPdf.Generate(battle);
+        var pdf = BattleReportPdf.Generate(battle);
         return File(pdf, "application/pdf", $"battle-{id}.pdf");
     }
 
@@ -70,21 +71,27 @@ public class BattlesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Battle>> Start(StartBattleRequest request)
     {
-        if (request.PartyAId == request.PartyBId) 
+        if (request.PartyAId == request.PartyBId)
             return BadRequest("A party cannot fight itself");
 
-        Party? partyA = await _db.Parties.Include(p => p.Members).FirstOrDefaultAsync(p => p.Id == request.PartyAId);
-        Party? partyB = await _db.Parties.Include(p => p.Members).FirstOrDefaultAsync(p => p.Id == request.PartyBId);
+        var partyA = await _db.Parties.Include(p => p.Members).FirstOrDefaultAsync(p => p.Id == request.PartyAId);
+        var partyB = await _db.Parties.Include(p => p.Members).FirstOrDefaultAsync(p => p.Id == request.PartyBId);
 
-        if (partyA == null) { return NotFound("Party A not found"); }
-        if (partyB == null) { return NotFound("Party B not found"); }
-        
+        if (partyA == null) return NotFound("Party A not found");
+        if (partyB == null) return NotFound("Party B not found");
+
         Battle battle;
-        try { battle = _simulator.Simulate(partyA, partyB, Random.Shared.Next()); }
-        catch (GameException ex) { return BadRequest(ex.Message); }
+        try
+        {
+            battle = _simulator.Simulate(partyA, partyB, Random.Shared.Next());
+        }
+        catch (GameException ex)
+        {
+            return BadRequest(ex.Message);
+        }
 
-        foreach (var character in partyA.Members) { character.RestoreToFull(); }
-        foreach (var character in partyB.Members) { character.RestoreToFull(); }
+        foreach (var character in partyA.Members) character.RestoreToFull();
+        foreach (var character in partyB.Members) character.RestoreToFull();
 
         _db.Battles.Add(battle);
         await _db.SaveChangesAsync();
@@ -96,8 +103,8 @@ public class BattlesController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        Battle? battle = await _db.Battles.FindAsync(id);
-        if (battle == null) 
+        var battle = await _db.Battles.FindAsync(id);
+        if (battle == null)
             return NotFound();
 
         _db.Battles.Remove(battle);

@@ -19,9 +19,7 @@
 </div>
 
 @code {
-    [Parameter]
-    public IEnumerable<BattleRound> Rounds { get; set; } = Enumerable.Empty<BattleRound>();
-    
-    [Parameter]
-    public bool NewestFirst { get; set; } = true;
+    [Parameter] public IEnumerable<BattleRound> Rounds { get; set; } = Enumerable.Empty<BattleRound>();
+
+    [Parameter] public bool NewestFirst { get; set; } = true;
 }

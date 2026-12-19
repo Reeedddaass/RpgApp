@@ -3,7 +3,7 @@
         <h5 class="card-title">Roster</h5>
 
         <input class="form-control form-control-sm mb-2" placeholder="Search by name"
-               @bind="searchText" @bind:event="oninput" />
+               @bind="searchText" @bind:event="oninput"/>
 
         <select class="form-select form-select-sm mb-3" @bind="classFilter">
             <option value="">All classes</option>
@@ -14,7 +14,7 @@
 
         @if (!FilteredCharacters.Any())
         {
-        <p class="text-muted small">No characters found.</p>
+            <p class="text-muted small">No characters found.</p>
         }
         else
         {
@@ -39,18 +39,15 @@
 </div>
 
 @code {
-    [Parameter]
-    public EventCallback<Character> OnSelect { get; set; }
-    
-    [Parameter]
-    public List<Character> Characters { get; set; } = new();
-    
-    [Parameter]
-    public EventCallback OnNewCharacter { get; set; }
-    
+    [Parameter] public EventCallback<Character> OnSelect { get; set; }
+
+    [Parameter] public List<Character> Characters { get; set; } = new();
+
+    [Parameter] public EventCallback OnNewCharacter { get; set; }
+
     private string searchText = "";
     private string classFilter = "";
-    
+
     private IEnumerable<Character> FilteredCharacters =>
         Characters
             .Where(c => c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
@@ -58,11 +55,15 @@
             .OrderByDescending(c => c.Level)
             .ThenBy(c => c.Name);
 
-    private static string ClassBadge(Character c) => c switch
+    private static string ClassBadge(Character c)
     {
-        Warrior => "bg-danger",
-        Mage => "bg-primary",
-        Rogue => "bg-success",
-        _ => "bg-secondary"
-    };
+        return c switch
+        {
+            Warrior => "bg-danger",
+            Mage => "bg-primary",
+            Rogue => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+
 }

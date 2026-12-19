@@ -18,7 +18,7 @@ public class AntiforgeryController : ControllerBase
     [HttpGet("token")]
     public ActionResult<string> GetToken()
     {
-        AntiforgeryTokenSet tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+        var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         return tokens.RequestToken!;
     }
 }

@@ -23,14 +23,14 @@ public class BattleRound
 
     public string GetDescription()
     {
-        int bonus = AttackTotal - AttackRoll;
-        string bonusText = bonus >= 0 ? $"+ {bonus}" : $"- {Math.Abs(bonus)}";
+        var bonus = AttackTotal - AttackRoll;
+        var bonusText = bonus >= 0 ? $"+ {bonus}" : $"- {Math.Abs(bonus)}";
 
-        string start = $"{AttackerName} rolls {AttackRoll} {bonusText} = {AttackTotal} vs Defense {TargetDefense} - ";
-        string damagePart = $"{Damage} damage to {TargetName} ({TargetHpAfter} HP left)";
+        var start = $"{AttackerName} rolls {AttackRoll} {bonusText} = {AttackTotal} vs Defense {TargetDefense} - ";
+        var damagePart = $"{Damage} damage to {TargetName} ({TargetHpAfter} HP left)";
 
-        if (!IsHit) { return start + "MISS!"; }
-        if (IsCritical) { return start + "CRITICAL HIT! " + damagePart; }
+        if (!IsHit) return start + "MISS!";
+        if (IsCritical) return start + "CRITICAL HIT! " + damagePart;
 
         return start + "HIT! " + damagePart;
     }

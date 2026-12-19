@@ -4,6 +4,18 @@ namespace RpgApp.Shared.Models;
 
 public class Battle
 {
+    public Battle()
+    {
+        Date = DateTime.UtcNow;
+    }
+
+    public Battle(Party partyA, Party partyB, int seed) : this()
+    {
+        PartyA = partyA;
+        PartyB = partyB;
+        Seed = seed;
+    }
+
     public int Id { get; set; }
     public DateTime Date { get; set; }
     public int Seed { get; set; }
@@ -16,15 +28,12 @@ public class Battle
 
     public BattleOutcome Outcome { get; set; }
 
-    public List<BattleRound> Rounds { get; set; } = new List<BattleRound>();
+    public List<BattleRound> Rounds { get; set; } = new();
 
     public int TotalDamage => Rounds.Sum(round => round.Damage);
     public int CriticalHitCount => Rounds.Count(round => round.IsCritical);
     public int RoundCount => Rounds.Count;
 
-    public Battle() { Date = DateTime.UtcNow; }
-    public Battle(Party partyA, Party partyB, int seed) : this() { PartyA = partyA; PartyB = partyB; Seed = seed; }
-    
     public void AddRound(BattleRound round)
     {
         round.RoundNumber = RoundCount + 1;

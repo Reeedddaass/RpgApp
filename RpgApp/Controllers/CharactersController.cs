@@ -13,13 +13,16 @@ public class CharactersController : ControllerBase
 {
     private readonly AppDbContext _db;
 
-    public CharactersController(AppDbContext db) { _db = db; }
+    public CharactersController(AppDbContext db)
+    {
+        _db = db;
+    }
 
     // GET api/characters
     [HttpGet]
     public async Task<ActionResult<List<Character>>> GetAll()
     {
-        List<Character> characters = await _db.Characters
+        var characters = await _db.Characters
             .OrderBy(c => c.Name)
             .ToListAsync();
 
@@ -30,7 +33,7 @@ public class CharactersController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Character>> GetById(int id)
     {
-        Character? character = await _db.Characters.FindAsync(id);
+        var character = await _db.Characters.FindAsync(id);
 
         if (character == null)
             return NotFound();
@@ -69,15 +72,21 @@ public class CharactersController : ControllerBase
         if (id != character.Id)
             return BadRequest("ID in the URL does not match ID in the body.");
 
-        Character? existing = await _db.Characters.FindAsync(id);
+        var existing = await _db.Characters.FindAsync(id);
         if (existing == null)
             return NotFound();
 
         if (existing.GetType() != character.GetType())
             return BadRequest("Character class cannot be changed.");
 
-        try { character.ValidatePointAllocation(); }
-        catch (GameException ex) { return BadRequest(ex.Message); }
+        try
+        {
+            character.ValidatePointAllocation();
+        }
+        catch (GameException ex)
+        {
+            return BadRequest(ex.Message);
+        }
 
         character.CreatedAt = existing.CreatedAt;
         character.PartyId = existing.PartyId;
@@ -93,7 +102,7 @@ public class CharactersController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        Character? character = await _db.Characters.FindAsync(id);
+        var character = await _db.Characters.FindAsync(id);
         if (character == null)
             return NotFound();
 

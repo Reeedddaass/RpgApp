@@ -20,7 +20,7 @@
 else
 {
     <EditForm Model="preview" OnValidSubmit="SaveAsync">
-        <DataAnnotationsValidator />
+        <DataAnnotationsValidator/>
 
         <div class="card h-100">
             <div class="card-body overflow-auto" style="min-height: 0;">
@@ -36,10 +36,12 @@ else
 
                 <label class="form-label small mb-1">Name</label>
                 <div class="input-group input-group-sm mb-1">
-                    <InputText class="form-control" @bind-Value="preview.Name" placeholder="Thorgar" />
-                    <button type="button" class="btn btn-outline-secondary" title="Random name" @onclick="RandomizeName">🎲</button>
+                    <InputText class="form-control" @bind-Value="preview.Name" placeholder="Thorgar"/>
+                    <button type="button" class="btn btn-outline-secondary" title="Random name"
+                            @onclick="RandomizeName">🎲
+                    </button>
                 </div>
-                <ValidationMessage For="() => preview.Name" class="small" />
+                <ValidationMessage For="() => preview.Name" class="small"/>
 
                 <label class="form-label small mb-1 mt-2 d-block">Class</label>
                 @foreach (var cls in Classes)
@@ -47,11 +49,11 @@ else
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" name="characterClass" id="cls-@cls"
                                checked="@(selectedClass == cls)" disabled="@IsEditMode"
-                               @onchange="() => ChangeClass(cls)" />
+                               @onchange="() => ChangeClass(cls)"/>
                         <label class="form-check-label small" for="cls-@cls">@cls</label>
                     </div>
                 }
-                
+
                 <div class="row g-2 mt-1">
                     <div class="col-7">
                         <label class="form-label small mb-1">Race</label>
@@ -67,14 +69,15 @@ else
                         @if (IsEditMode)
                         {
                             <div class="input-group input-group-sm">
-                                <input type="number" class="form-control" value="@preview.Level" disabled />
-                                <button type="button" class="btn btn-outline-primary" @onclick="LevelUp">Level up</button>
+                                <input type="number" class="form-control" value="@preview.Level" disabled/>
+                                <button type="button" class="btn btn-outline-primary" @onclick="LevelUp">Level up
+                                </button>
                             </div>
                         }
                         else
                         {
                             <input type="number" class="form-control form-control-sm" min="1" max="@Character.MaxLevel"
-                                   @bind="level" @bind:after="Rebuild" />
+                                   @bind="level" @bind:after="Rebuild"/>
                         }
                     </div>
                 </div>
@@ -83,7 +86,7 @@ else
                 {
                     <label class="form-label small mb-1 mt-2">Armor rating: <strong>@armorRating</strong></label>
                     <input type="range" class="form-range" min="0" max="10"
-                           @bind="armorRating" @bind:event="oninput" @bind:after="OnArmorChanged" />
+                           @bind="armorRating" @bind:event="oninput" @bind:after="OnArmorChanged"/>
                 }
 
                 <div class="d-flex justify-content-between small mt-3 mb-1">
@@ -92,18 +95,22 @@ else
                 </div>
                 <table class="table table-sm small mb-2">
                     <tbody>
-                        @foreach (var stat in Enum.GetValues<Stat>())
-                        {
-                            <tr>
-                                <td>@stat</td>
-                                <td class="text-muted" title="Base">@preview.GetBaseStat(stat)</td>
-                                <td title="With race and class bonus"><strong>@preview.GetEffectiveStat(stat)</strong></td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" @onclick="() => Refund(stat)">−</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" @onclick="() => Spend(stat)">+</button>
-                                </td>
-                            </tr>
-                        }
+                    @foreach (var stat in Enum.GetValues<Stat>())
+                    {
+                        <tr>
+                            <td>@stat</td>
+                            <td class="text-muted" title="Base">@preview.GetBaseStat(stat)</td>
+                            <td title="With race and class bonus"><strong>@preview.GetEffectiveStat(stat)</strong></td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0"
+                                        @onclick="() => Refund(stat)">−
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0"
+                                        @onclick="() => Spend(stat)">+
+                                </button>
+                            </td>
+                        </tr>
+                    }
                     </tbody>
                 </table>
 
@@ -125,14 +132,11 @@ else
 }
 
 @code {
-    [Parameter]
-    public Character? Existing { get; set; }
+    [Parameter] public Character? Existing { get; set; }
 
-    [Parameter]
-    public EventCallback OnSaved { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
 
-    [Parameter]
-    public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
 
     private static readonly string[] Classes = { "Warrior", "Mage", "Rogue" };
 
@@ -163,7 +167,7 @@ else
 
         try
         {
-            Character? fromServer = await Api.GetCharacterAsync(Existing!.Id);
+            var fromServer = await Api.GetCharacterAsync(Existing!.Id);
             if (fromServer == null)
             {
                 errorMessage = "Character not found.";
@@ -196,8 +200,8 @@ else
             return;
 
         level = Math.Clamp(level, 1, Character.MaxLevel);
-        string name = preview.Name;
-        Race race = preview.Race;
+        var name = preview.Name;
+        var race = preview.Race;
 
         preview = selectedClass switch
         {
@@ -266,9 +270,9 @@ else
         try
         {
             if (IsEditMode)
-                await Api.UpdateCharacterAsync(preview);    // PUT
+                await Api.UpdateCharacterAsync(preview); // PUT
             else
-                await Api.CreateCharacterAsync(preview);    // POST
+                await Api.CreateCharacterAsync(preview); // POST
 
             await OnSaved.InvokeAsync();
         }
@@ -282,5 +286,9 @@ else
         }
     }
 
-    private static string FormatBonus(int bonus) => bonus >= 0 ? $"+{bonus}" : bonus.ToString();
+    private static string FormatBonus(int bonus)
+    {
+        return bonus >= 0 ? $"+{bonus}" : bonus.ToString();
+    }
+
 }

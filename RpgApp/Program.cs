@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using RpgApp.Data;
+using QuestPDF;
+using QuestPDF.Infrastructure;
 using RpgApp.Components;
+using RpgApp.Data;
 using RpgApp.Shared.Game;
 using RpgApp.Shared.Interfaces;
+using _Imports = RpgApp.Client._Imports;
 
-QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,9 +34,10 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseExceptionHandler("/Error", true);
     app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
@@ -42,7 +46,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(RpgApp.Client._Imports).Assembly);
+    .AddAdditionalAssemblies(typeof(_Imports).Assembly);
 
 app.MapControllers();
 

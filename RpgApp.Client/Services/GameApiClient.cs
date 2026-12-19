@@ -8,6 +8,10 @@ public class GameApiClient
 {
     private readonly HttpClient _http;
 
+    // ==================== Helpers ====================
+
+    private bool _antiforgeryReady;
+
     public GameApiClient(HttpClient http)
     {
         _http = http;
@@ -24,7 +28,7 @@ public class GameApiClient
     // GET api/characters/#
     public async Task<Character?> GetCharacterAsync(int id)
     {
-        HttpResponseMessage response = await _http.GetAsync($"api/characters/{id}");
+        var response = await _http.GetAsync($"api/characters/{id}");
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
@@ -36,7 +40,7 @@ public class GameApiClient
     public async Task<Character> CreateCharacterAsync(Character character)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.PostAsJsonAsync<Character>("api/characters", character);
+        var response = await _http.PostAsJsonAsync("api/characters", character);
         await EnsureSuccessAsync(response);
         return (await response.Content.ReadFromJsonAsync<Character>())!;
     }
@@ -45,7 +49,7 @@ public class GameApiClient
     public async Task UpdateCharacterAsync(Character character)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.PutAsJsonAsync<Character>($"api/characters/{character.Id}", character);
+        var response = await _http.PutAsJsonAsync($"api/characters/{character.Id}", character);
         await EnsureSuccessAsync(response);
     }
 
@@ -53,7 +57,7 @@ public class GameApiClient
     public async Task DeleteCharacterAsync(int id)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.DeleteAsync($"api/characters/{id}");
+        var response = await _http.DeleteAsync($"api/characters/{id}");
         await EnsureSuccessAsync(response);
     }
 
@@ -68,7 +72,7 @@ public class GameApiClient
     // GET api/parties/#
     public async Task<Party?> GetPartyAsync(int id)
     {
-        HttpResponseMessage response = await _http.GetAsync($"api/parties/{id}");
+        var response = await _http.GetAsync($"api/parties/{id}");
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
@@ -80,7 +84,7 @@ public class GameApiClient
     public async Task<Party> CreatePartyAsync(Party party)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.PostAsJsonAsync("api/parties", party);
+        var response = await _http.PostAsJsonAsync("api/parties", party);
         await EnsureSuccessAsync(response);
         return (await response.Content.ReadFromJsonAsync<Party>())!;
     }
@@ -89,7 +93,7 @@ public class GameApiClient
     public async Task UpdatePartyAsync(Party party)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.PutAsJsonAsync($"api/parties/{party.Id}", party);
+        var response = await _http.PutAsJsonAsync($"api/parties/{party.Id}", party);
         await EnsureSuccessAsync(response);
     }
 
@@ -97,7 +101,7 @@ public class GameApiClient
     public async Task DeletePartyAsync(int id)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.DeleteAsync($"api/parties/{id}");
+        var response = await _http.DeleteAsync($"api/parties/{id}");
         await EnsureSuccessAsync(response);
     }
 
@@ -105,7 +109,7 @@ public class GameApiClient
     public async Task AddMemberAsync(int partyId, int characterId)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.PostAsync($"api/parties/{partyId}/members/{characterId}", null);
+        var response = await _http.PostAsync($"api/parties/{partyId}/members/{characterId}", null);
         await EnsureSuccessAsync(response);
     }
 
@@ -113,7 +117,7 @@ public class GameApiClient
     public async Task RemoveMemberAsync(int partyId, int characterId)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.DeleteAsync($"api/parties/{partyId}/members/{characterId}");
+        var response = await _http.DeleteAsync($"api/parties/{partyId}/members/{characterId}");
         await EnsureSuccessAsync(response);
     }
 
@@ -128,14 +132,14 @@ public class GameApiClient
     // GET api/battles/#
     public async Task<Battle?> GetBattleAsync(int id)
     {
-        HttpResponseMessage response = await _http.GetAsync($"api/battles/{id}");
+        var response = await _http.GetAsync($"api/battles/{id}");
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
         await EnsureSuccessAsync(response);
         return await response.Content.ReadFromJsonAsync<Battle>();
     }
-    
+
     // GET api/stats
     public async Task<BattleStats> GetStatsAsync()
     {
@@ -152,7 +156,7 @@ public class GameApiClient
             PartyBId = partyBId
         };
 
-        HttpResponseMessage response = await _http.PostAsJsonAsync("api/battles", request);
+        var response = await _http.PostAsJsonAsync("api/battles", request);
         await EnsureSuccessAsync(response);
         return (await response.Content.ReadFromJsonAsync<Battle>())!;
     }
@@ -161,31 +165,27 @@ public class GameApiClient
     public async Task DeleteBattleAsync(int id)
     {
         await EnsureAntiforgeryTokenAsync();
-        HttpResponseMessage response = await _http.DeleteAsync($"api/battles/{id}");
+        var response = await _http.DeleteAsync($"api/battles/{id}");
         await EnsureSuccessAsync(response);
     }
-
-    // ==================== Helpers ====================
-
-    private bool _antiforgeryReady;
 
     private async Task EnsureAntiforgeryTokenAsync()
     {
         if (_antiforgeryReady)
             return;
 
-        string token = await _http.GetStringAsync("api/antiforgery/token");
+        var token = await _http.GetStringAsync("api/antiforgery/token");
         _http.DefaultRequestHeaders.Remove("RequestVerificationToken");
         _http.DefaultRequestHeaders.Add("RequestVerificationToken", token);
         _antiforgeryReady = true;
     }
-    
+
     private static async Task EnsureSuccessAsync(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode)
             return;
 
-        string message = await response.Content.ReadAsStringAsync();
+        var message = await response.Content.ReadAsStringAsync();
         throw new ApiException((int)response.StatusCode, message);
     }
 }

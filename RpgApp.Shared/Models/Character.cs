@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using RpgApp.Shared.Enums;
 using RpgApp.Shared.Interfaces;
-using System.Text.Json.Serialization;
 
 namespace RpgApp.Shared.Models;
 
@@ -18,12 +18,34 @@ public abstract partial class Character : IDamageable
     public const int MaxStat = 20;
     public const int PointsPerLevel = 1;
 
+    // ============= Level =============
+    private int _level = MinLevel;
+
+    // ============= Constructors =============
+    protected Character()
+    {
+        CreatedAt = DateTime.UtcNow;
+    }
+
+    protected Character(string name, Race race) : this()
+    {
+        Name = name;
+        Race = race;
+        CurrentHp = MaxHp;
+    }
+
+    protected Character(string name, Race race, int level) : this(name, race)
+    {
+        Level = level;
+        UnspentPoints = (Level - 1) * PointsPerLevel;
+        CurrentHp = MaxHp;
+    }
+
     // ============= Basic info =============
     public int Id { get; set; }
     public int? PartyId { get; set; }
-    
-    [JsonIgnore]
-    public Party? Party { get; set; }
+
+    [JsonIgnore] public Party? Party { get; set; }
 
     [Required(ErrorMessage = "Name is required.")]
     [StringLength(30, MinimumLength = 2, ErrorMessage = "Name must be 2-30 characters long.")]
@@ -35,9 +57,6 @@ public abstract partial class Character : IDamageable
     public decimal Gold { get; set; }
 
     public DateTime CreatedAt { get; set; }
-
-    // ============= Level =============
-    private int _level = MinLevel;
 
     public int Level
     {
@@ -62,12 +81,7 @@ public abstract partial class Character : IDamageable
     [Range(BaseStat, MaxStat, ErrorMessage = "Constitution must be between 1 and 20.")]
     public int Constitution { get; set; } = BaseStat;
 
-    // ============= Health =============
-    [JsonInclude]
-    public int CurrentHp { get; private set; }
-    
-    [JsonInclude]
-    public int UnspentPoints { get; private set; }
+    [JsonInclude] public int UnspentPoints { get; private set; }
 
     // ============= Calculated values =============
     public int EffectiveStrength => Strength + GetRaceBonus().Str + GetClassBonus().Str;
@@ -76,52 +90,39 @@ public abstract partial class Character : IDamageable
     public int EffectiveConstitution => Constitution + GetRaceBonus().Con + GetClassBonus().Con;
 
     public int MaxHp => 30 + EffectiveConstitution * 5 + Level * 5;
-    public bool IsAlive => CurrentHp > 0;
 
     public abstract string ClassName { get; }
-    
-    // ============= Dice rules =============
-    public static int GetModifier(int stat)
-    {
-        double halfRounded = Math.Floor((stat - 10) / 2.0);
-        return (int)halfRounded;
-    }
-    
+
     public abstract int DamageDie { get; }
     public abstract int AttackBonus { get; }
     public virtual int CritThreshold => 20;
     public virtual int Defense => 10 + GetModifier(EffectiveDexterity);
 
-    // ============= Constructors =============
-    protected Character()
-    {
-        CreatedAt = DateTime.UtcNow;
-    }
+    // ============= Health =============
+    [JsonInclude] public int CurrentHp { get; private set; }
 
-    protected Character(string name, Race race) : this()
-    {
-        Name = name;
-        Race = race;
-        CurrentHp = MaxHp;
-    }
+    public bool IsAlive => CurrentHp > 0;
 
-    protected Character(string name, Race race, int level) : this(name, race)
+    // ============= Dice rules =============
+    public static int GetModifier(int stat)
     {
-        Level = level;
-        UnspentPoints = (Level - 1) * PointsPerLevel;
-        CurrentHp = MaxHp;
+        var halfRounded = Math.Floor((stat - 10) / 2.0);
+        return (int)halfRounded;
     }
 
     // ============= Bonuses =============
-    private (int Str, int Dex, int Int, int Con) GetRaceBonus() => Race switch
+    private (int Str, int Dex, int Int, int Con) GetRaceBonus()
     {
-        Race.Human    => (1, 1, 1, 1),
-        Race.Elf      => (0, 2, 1, -1),
-        Race.Dwarf    => (1, -1, 0, 2),
-        Race.Orc      => (3, 0, -1, 0),
-        Race.Halfling => (-1, 2, 0, 1),
-        _             => (0, 0, 0, 0)
-    };
-    
+        return Race switch
+        {
+            Race.Human => (1, 1, 1, 1),
+            Race.Elf => (0, 2, 1, -1),
+            Race.Dwarf => (1, -1, 0, 2),
+            Race.Orc => (3, 0, -1, 0),
+            Race.Halfling => (-1, 2, 0, 1),
+            _ => (0, 0, 0, 0)
+        };
+    }
+
     protected abstract (int Str, int Dex, int Int, int Con) GetClassBonus();
 }

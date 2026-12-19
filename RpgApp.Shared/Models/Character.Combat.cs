@@ -1,11 +1,9 @@
-using RpgApp.Shared.Exceptions;
 using RpgApp.Shared.Game;
+
 namespace RpgApp.Shared.Models;
 
 public abstract partial class Character
 {
-    public abstract int CalculateDamage(Dice dice, bool isCritical);
-
     public virtual void TakeDamage(int amount)
     {
         if (amount < 0)
@@ -13,6 +11,8 @@ public abstract partial class Character
 
         CurrentHp = Math.Max(0, CurrentHp - amount);
     }
+
+    public abstract int CalculateDamage(Dice dice, bool isCritical);
 
     public void Heal(int amount)
     {

@@ -18,30 +18,30 @@
 }
 else if (teamA != null && teamB != null)
 {
-    <div class="row g-3" style="height: calc(100vh - 6rem);">
+    <div class="row g-3" style="height: calc(100vh - 2.5rem);">
         <div class="col-lg-4 h-100">
             @switch (mode)
             {
                 case PanelMode.Create:
-                    <CharacterCreator OnSaved="CharacterSavedAsync" OnCancel="() => mode = PanelMode.Roster" />
+                    <CharacterCreator OnSaved="CharacterSavedAsync" OnCancel="() => mode = PanelMode.Roster"/>
                     break;
 
                 case PanelMode.View when selectedCharacter != null:
                     <CharacterView Hero="selectedCharacter" TeamName="@TeamNameOf(selectedCharacter)"
                                    OnBack="() => mode = PanelMode.Roster"
                                    OnEdit="() => mode = PanelMode.Edit"
-                                   OnDeleted="CharacterDeletedAsync" />
+                                   OnDeleted="CharacterDeletedAsync"/>
                     break;
 
                 case PanelMode.Edit when selectedCharacter != null:
                     <CharacterCreator Existing="selectedCharacter" OnSaved="CharacterSavedAsync"
-                                      OnCancel="() => mode = PanelMode.View" />
+                                      OnCancel="() => mode = PanelMode.View"/>
                     break;
 
                 default:
                     <RosterPanel Characters="characters"
                                  OnNewCharacter="() => mode = PanelMode.Create"
-                                 OnSelect="SelectCharacter" />
+                                 OnSelect="SelectCharacter"/>
                     break;
             }
         </div>
@@ -49,7 +49,7 @@ else if (teamA != null && teamB != null)
         <div class="col-lg-8 h-100 d-flex flex-column gap-3">
             <div class="card" style="min-height: 45%;">
                 <div class="card-body d-flex flex-column">
-                    
+
                     <h5 class="card-title">Teams</h5>
 
                     <div class="row g-3 flex-grow-1 align-items-center align-content-center">
@@ -62,7 +62,8 @@ else if (teamA != null && teamB != null)
                         <div class="col-md-2 d-flex align-items-center justify-content-center">
                             @if (battleRunning || diceValue != null)
                             {
-                                <DiceRoller Rolling="rolling" Value="diceValue" ResultText="@resultText" ResultCss="@resultCss"/>
+                                <DiceRoller Rolling="rolling" Value="diceValue" ResultText="@resultText"
+                                            ResultCss="@resultCss"/>
                             }
                             else
                             {
@@ -83,10 +84,13 @@ else if (teamA != null && teamB != null)
                             <option value="1200">Normal</option>
                             <option value="500">Fast</option>
                         </select>
-                        <button class="btn btn-danger flex-grow-1" disabled="@(!CanFight)" @onclick="FightAsync">⚔ Fight!</button>
+                        <button class="btn btn-danger flex-grow-1" disabled="@(!CanFight)" @onclick="FightAsync">⚔
+                            Fight!
+                        </button>
                         @if (battleRunning)
                         {
-                            <button class="btn btn-outline-secondary" @onclick="() => skipRequested = true">Skip</button>
+                            <button class="btn btn-outline-secondary" @onclick="() => skipRequested = true">Skip
+                            </button>
                         }
                     </div>
 
@@ -98,7 +102,7 @@ else if (teamA != null && teamB != null)
             </div>
 
             <div class="card flex-grow-1 overflow-hidden" style="min-height: 0;">
-                <BattleLog Rounds="visibleRounds" />
+                <BattleLog Rounds="visibleRounds"/>
             </div>
         </div>
     </div>
@@ -111,13 +115,19 @@ else if (teamA != null && teamB != null)
     private Party? teamB;
     private bool loading = true;
     private string? errorMessage;
-    
+
     // Left panel
-    private enum PanelMode { Roster, Create, View, Edit }
+    private enum PanelMode
+    {
+        Roster,
+        Create,
+        View,
+        Edit
+    }
 
     private PanelMode mode = PanelMode.Roster;
     private Character? selectedCharacter;
-    
+
     // Battle playback
     private bool battleRunning;
     private bool skipRequested;
@@ -148,20 +158,20 @@ else if (teamA != null && teamB != null)
         battleHp = null;
         diceValue = null;
         battleSummary = null;
-        
+
         try
         {
             characters = await Api.GetCharactersAsync();
-            List<Party> parties = await Api.GetPartiesAsync();
+            var parties = await Api.GetPartiesAsync();
 
             while (parties.Count < 2)
             {
-                string name = parties.Count == 0 ? "Team A" : "Team B";
+                var name = parties.Count == 0 ? "Team A" : "Team B";
                 await Api.CreatePartyAsync(new Party(name));
                 parties = await Api.GetPartiesAsync();
             }
 
-            List<Party> ordered = parties.OrderBy(p => p.Id).ToList();
+            var ordered = parties.OrderBy(p => p.Id).ToList();
             teamA = ordered[0];
             teamB = ordered[1];
         }
@@ -179,6 +189,7 @@ else if (teamA != null && teamB != null)
     {
         errorMessage = message;
     }
+
     private async Task FightAsync()
     {
         if (teamA == null || teamB == null)
@@ -206,7 +217,7 @@ else if (teamA != null && teamB != null)
             .Concat(teamB.Members)
             .ToDictionary(c => c.Id, c => c.MaxHp);
 
-        foreach (BattleRound round in battle.Rounds.OrderBy(r => r.RoundNumber))
+        foreach (var round in battle.Rounds.OrderBy(r => r.RoundNumber))
         {
             if (skipRequested)
             {
@@ -226,8 +237,8 @@ else if (teamA != null && teamB != null)
             rolling = false;
             diceValue = round.AttackRoll;
             (resultText, resultCss) = round.IsCritical ? ("CRITICAL!", "result-critical")
-                                    : round.IsHit      ? ("HIT!", "result-hit")
-                                                       : ("MISS!", "result-miss");
+                : round.IsHit ? ("HIT!", "result-hit")
+                : ("MISS!", "result-miss");
             ApplyRound(round);
             hitId = round.IsHit ? round.TargetId : null;
             StateHasChanged();
@@ -243,7 +254,7 @@ else if (teamA != null && teamB != null)
         hitId = null;
         battleRunning = false;
 
-        string winner = battle.Outcome switch
+        var winner = battle.Outcome switch
         {
             BattleOutcome.TeamAWon => $"{teamA.Name} wins!",
             BattleOutcome.TeamBWon => $"{teamB.Name} wins!",
@@ -260,7 +271,7 @@ else if (teamA != null && teamB != null)
         if (battleHp != null)
             battleHp[round.TargetId] = round.TargetHpAfter;
     }
-    
+
     private void SelectCharacter(Character character)
     {
         selectedCharacter = character;
@@ -269,8 +280,8 @@ else if (teamA != null && teamB != null)
 
     private async Task CharacterSavedAsync()
     {
-        bool wasEditing = mode == PanelMode.Edit;
-        int? editedId = selectedCharacter?.Id;
+        var wasEditing = mode == PanelMode.Edit;
+        var editedId = selectedCharacter?.Id;
 
         await ReloadAsync();
 
@@ -298,4 +309,5 @@ else if (teamA != null && teamB != null)
         if (teamB != null && character.PartyId == teamB.Id) return teamB.Name;
         return null;
     }
+
 }

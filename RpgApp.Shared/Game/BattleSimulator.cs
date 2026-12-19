@@ -18,20 +18,14 @@ public class BattleSimulator : IBattleSimulator
         var dice = new Dice(seed);
         var battle = new Battle(partyA, partyB, seed);
 
-        foreach (var character in partyA.Members)
-        {
-            character.RestoreToFull();
-        }
+        foreach (var character in partyA.Members) character.RestoreToFull();
 
-        foreach (var character in partyB.Members)
-        {
-            character.RestoreToFull();
-        }
+        foreach (var character in partyB.Members) character.RestoreToFull();
 
-        List<Character> turnOrder = RollInitiative(partyA, partyB, dice);
+        var turnOrder = RollInitiative(partyA, partyB, dice);
 
         // ============= Battle loop =============
-        int turn = 0;
+        var turn = 0;
 
         while (turn < MaxTurns && partyA.HasAliveMembers && partyB.HasAliveMembers)
         {
@@ -41,24 +35,27 @@ public class BattleSimulator : IBattleSimulator
             {
                 if (!attacker.IsAlive) continue;
 
-                Party enemyParty = partyA.Members.Contains(attacker) ? partyB : partyA;
+                var enemyParty = partyA.Members.Contains(attacker) ? partyB : partyA;
 
-                List<Character> aliveEnemies = enemyParty.Members.Where(character => character.IsAlive).ToList();
+                var aliveEnemies = enemyParty.Members.Where(character => character.IsAlive).ToList();
 
                 if (aliveEnemies.Count == 0) break;
 
-                Character target = aliveEnemies.Count == 1
+                var target = aliveEnemies.Count == 1
                     ? aliveEnemies[0]
                     : aliveEnemies[dice.Roll(aliveEnemies.Count) - 1];
 
-                BattleRound round = ResolveAttack(attacker, target, dice);
+                var round = ResolveAttack(attacker, target, dice);
                 battle.AddRound(round);
             }
         }
-        
-        if (partyA.HasAliveMembers && !partyB.HasAliveMembers) { battle.Outcome = BattleOutcome.TeamAWon; }
-        else if (!partyA.HasAliveMembers && partyB.HasAliveMembers) { battle.Outcome = BattleOutcome.TeamBWon; }
-        else { battle.Outcome = BattleOutcome.Draw; }
+
+        if (partyA.HasAliveMembers && !partyB.HasAliveMembers)
+            battle.Outcome = BattleOutcome.TeamAWon;
+        else if (!partyA.HasAliveMembers && partyB.HasAliveMembers)
+            battle.Outcome = BattleOutcome.TeamBWon;
+        else
+            battle.Outcome = BattleOutcome.Draw;
 
         return battle;
     }
@@ -73,15 +70,15 @@ public class BattleSimulator : IBattleSimulator
 
     private BattleRound ResolveAttack(Character attacker, Character target, Dice dice)
     {
-        int roll = dice.RollD20();
-        int total = roll + attacker.AttackBonus;
-        bool isCritical = attacker.IsCriticalHit(roll);
-        bool isHit = roll != 1 && (isCritical || total >= target.Defense);
+        var roll = dice.RollD20();
+        var total = roll + attacker.AttackBonus;
+        var isCritical = attacker.IsCriticalHit(roll);
+        var isHit = roll != 1 && (isCritical || total >= target.Defense);
 
-        int hpBefore = target.CurrentHp;
+        var hpBefore = target.CurrentHp;
         if (isHit)
         {
-            int damage = attacker.CalculateDamage(dice, isCritical);
+            var damage = attacker.CalculateDamage(dice, isCritical);
             target.TakeDamage(damage);
         }
 
@@ -97,8 +94,8 @@ public class BattleSimulator : IBattleSimulator
             IsCritical = isCritical,
             Damage = hpBefore - target.CurrentHp,
             TargetHpAfter = target.CurrentHp,
-            AttackerId =  attacker.Id,
-            TargetId =  target.Id,
+            AttackerId = attacker.Id,
+            TargetId = target.Id
         };
     }
 }

@@ -21,10 +21,10 @@ public class StatsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<BattleStats>> Get()
     {
-        List<Battle> battles = await _db.Battles.ToListAsync();
-        List<BattleRound> rounds = await _db.BattleRounds.ToListAsync();
-        List<Character> characters = await _db.Characters.ToListAsync();
-        List<Party> parties = await _db.Parties.ToListAsync();
+        var battles = await _db.Battles.ToListAsync();
+        var rounds = await _db.BattleRounds.ToListAsync();
+        var characters = await _db.Characters.ToListAsync();
+        var parties = await _db.Parties.ToListAsync();
 
         var stats = new BattleStats
         {
@@ -40,7 +40,8 @@ public class StatsController : ControllerBase
         // ============= Damage by class =============
         var classGroups =
             from r in rounds
-            group r by r.AttackerClass into g
+            group r by r.AttackerClass
+            into g
             select new
             {
                 ClassName = g.Key,
@@ -66,7 +67,8 @@ public class StatsController : ControllerBase
         var dealers =
             from r in rounds
             join c in characters on r.AttackerId equals c.Id
-            group r by new { c.Id, c.Name, c.ClassName } into g
+            group r by new { c.Id, c.Name, c.ClassName }
+            into g
             select new
             {
                 g.Key.Name,
