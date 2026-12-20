@@ -13,7 +13,7 @@
     {
         <div class="d-flex justify-content-between align-items-baseline mb-2">
             <h5 class="mb-0" style="cursor: pointer" title="Click to rename" @onclick="StartEditName">
-                @Team.Name ✎
+                @Team.Name (edit)
             </h5>
             @if (Team.Members.Any())
             {
@@ -46,7 +46,7 @@
                 else if (!Locked)
                 {
                     <button class="btn btn-sm btn-link text-danger p-0" title="Remove"
-                            @onclick="() => RemoveAsync(member)">✕
+                            @onclick="() => RemoveAsync(member)">x
                     </button>
                 }
             </div>

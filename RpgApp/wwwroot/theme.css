@@ -102,3 +102,39 @@
     color: #ffffff;
     border-bottom-color: #8a6ad8;
 }
+
+/* character cards */
+.roster-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background-color: #1d1633;
+    color: inherit;
+    border: 1px solid #3d3163;
+    border-left: 4px solid #6d4bc3;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+.roster-card:hover {
+    background-color: #2d2350;
+    transform: translateX(3px);
+}
+
+.roster-name {
+    font-family: 'Pixelify Sans', system-ui, sans-serif;
+    font-size: 1.15rem;
+}
+
+.roster-card.class-warrior { border-left-color: #d9584a; }
+.roster-card.class-mage    { border-left-color: #6b5fe0; }
+.roster-card.class-rogue   { border-left-color: #9b4fcf; }
+
+.portrait {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}

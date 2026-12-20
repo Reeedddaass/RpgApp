@@ -38,7 +38,7 @@ else
                 <div class="input-group input-group-sm mb-1">
                     <InputText class="form-control" @bind-Value="preview.Name"/>
                     <button type="button" class="btn btn-outline-secondary" title="Random name"
-                            @onclick="RandomizeName">🎲
+                            @onclick="RandomizeName">random
                     </button>
                 </div>
                 <ValidationMessage For="() => preview.Name" class="small"/>
@@ -76,8 +76,13 @@ else
                         }
                         else
                         {
-                            <input type="number" class="form-control form-control-sm" min="1" max="@Character.MaxLevel"
-                                   @bind="level" @bind:after="Rebuild"/>
+                            <div class="input-group input-group-sm">
+                                <button type="button" class="btn btn-outline-secondary"
+                                        disabled="@(level <= 1)" @onclick="DecreaseLevel">-</button>
+                                <input type="text" class="form-control text-center" value="@level" readonly />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        disabled="@(level >= Character.MaxLevel)" @onclick="IncreaseLevel">+</button>
+                            </div>
                         }
                     </div>
                 </div>
@@ -243,6 +248,24 @@ else
         catch (GameException ex)
         {
             errorMessage = ex.Message;
+        }
+    }
+    
+    private void DecreaseLevel()
+    {
+        if (level > 1)
+        {
+            level--;
+            Rebuild();
+        }
+    }
+
+    private void IncreaseLevel()
+    {
+        if (level < Character.MaxLevel)
+        {
+            level++;
+            Rebuild();
         }
     }
 

@@ -18,17 +18,18 @@
         }
         else
         {
-            <div class="list-group mb-3 flex-grow-1 overflow-auto" style="min-height: 0;">
+            <div class="d-flex flex-column gap-2 mb-3 flex-grow-1 overflow-auto" style="min-height: 0;">
                 @foreach (var c in FilteredCharacters)
                 {
-                    <button type="button"
-                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                    <button type="button" class="roster-card class-@c.ClassName.ToLower()"
                             @onclick="() => OnSelect.InvokeAsync(c)">
-                        <span>
-                            @c.Name
-                            <small class="text-muted">Lv @c.Level @c.Race</small>
-                        </span>
-                        <span class="badge @ClassBadge(c)">@c.ClassName</span>
+                        <div class="flex-grow-1 text-start">
+                            <div class="roster-name">@c.Name</div>
+                            <div class="small text-secondary">Lv @c.Level @c.ClassName</div>
+                            <div class="small text-secondary">@c.Race</div>
+                        </div>
+                        <img class="portrait" src="@PortraitUrl(c)" alt="@c.ClassName"
+                             onerror="this.onerror = null; this.src = 'img/portraits/default.png';" />
                     </button>
                 }
             </div>
@@ -45,6 +46,7 @@
 
     [Parameter] public EventCallback OnNewCharacter { get; set; }
 
+    private static string PortraitUrl(Character c) => $"img/portraits/{c.ClassName.ToLower()}.png";
     private string searchText = "";
     private string classFilter = "";
 
