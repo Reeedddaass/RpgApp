@@ -49,6 +49,19 @@ public abstract partial class Character
         UnspentPoints += PointsPerLevel;
         RestoreToFull();
     }
+    
+    public void LevelDown()
+    {
+        if (Level <= MinLevel)
+            throw new InvalidLevelException(Level - 1, MinLevel, MaxLevel);
+
+        if (UnspentPoints < PointsPerLevel)
+            throw new GameException("Refund some stat points before lowering the level.");
+
+        Level--;
+        UnspentPoints -= PointsPerLevel;
+        RestoreToFull();
+    }
 
     public void SpendPoint(Stat stat)
     {
