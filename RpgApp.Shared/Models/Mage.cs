@@ -30,7 +30,7 @@ public class Mage : Character
 
     public override string ClassName => "Mage";
     public override int DamageDie => 8;
-    public override int AttackBonus => GetModifier(EffectiveStrength) + ProficiencyBonus;
+    public override int AttackBonus => GetModifier(EffectiveIntelligence) + ProficiencyBonus;
 
     public void SpendMana(int amount)
     {

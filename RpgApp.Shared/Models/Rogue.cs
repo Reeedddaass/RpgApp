@@ -19,7 +19,7 @@ public class Rogue : Character
 
     public override string ClassName => "Rogue";
     public override int DamageDie => 6;
-    public override int AttackBonus => GetModifier(EffectiveStrength) + ProficiencyBonus;
+    public override int AttackBonus => GetModifier(EffectiveDexterity) + ProficiencyBonus;
     public override int CritThreshold => 19;
     public override int Defense => base.Defense + 2;
 
