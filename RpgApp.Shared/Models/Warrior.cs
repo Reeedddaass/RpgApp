@@ -24,18 +24,18 @@ public class Warrior : Character
 
     public override string ClassName => "Warrior";
     public override int DamageDie => 10;
-    public override int AttackBonus => GetModifier(EffectiveStrength);
+    public override int AttackBonus => GetModifier(EffectiveStrength) + ProficiencyBonus;
 
     public override int CalculateDamage(Dice dice, bool isCritical)
     {
         var roll = 0;
 
         if (isCritical)
-            roll += dice.Roll(2, DamageDie);
+            roll += DamageDie + dice.Roll(DamageDie);
         else
             roll += dice.Roll(DamageDie);
 
-        return Math.Max(1, roll + AttackBonus);
+        return Math.Max(1, roll + GetModifier(EffectiveStrength) + LevelDamageBonus);
     }
 
     public override void TakeDamage(int amount)

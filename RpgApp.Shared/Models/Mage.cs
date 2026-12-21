@@ -30,7 +30,7 @@ public class Mage : Character
 
     public override string ClassName => "Mage";
     public override int DamageDie => 8;
-    public override int AttackBonus => GetModifier(EffectiveIntelligence);
+    public override int AttackBonus => GetModifier(EffectiveStrength) + ProficiencyBonus;
 
     public void SpendMana(int amount)
     {
@@ -47,11 +47,11 @@ public class Mage : Character
             var roll = 0;
 
             if (isCritical)
-                roll += dice.Roll(DamageDie) + dice.Roll(DamageDie);
+                roll += DamageDie + dice.Roll(DamageDie);
             else
                 roll += dice.Roll(DamageDie);
 
-            return Math.Max(1, roll + AttackBonus * 2);
+            return Math.Max(1, roll + GetModifier(EffectiveIntelligence) * 2 + LevelDamageBonus);
         }
         catch (NotEnoughManaException)
         {

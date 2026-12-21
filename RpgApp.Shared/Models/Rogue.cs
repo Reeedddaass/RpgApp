@@ -19,7 +19,7 @@ public class Rogue : Character
 
     public override string ClassName => "Rogue";
     public override int DamageDie => 6;
-    public override int AttackBonus => GetModifier(EffectiveDexterity);
+    public override int AttackBonus => GetModifier(EffectiveStrength) + ProficiencyBonus;
     public override int CritThreshold => 19;
     public override int Defense => base.Defense + 2;
 
@@ -28,11 +28,11 @@ public class Rogue : Character
         var roll = 0;
 
         if (isCritical)
-            roll += dice.Roll(3, DamageDie);
+            roll += DamageDie + dice.Roll(2, DamageDie);
         else
             roll += dice.Roll(DamageDie);
 
-        return Math.Max(1, roll + AttackBonus);
+        return Math.Max(1, roll + GetModifier(EffectiveDexterity) + LevelDamageBonus);
     }
 
     protected override (int Str, int Dex, int Int, int Con) GetClassBonus()

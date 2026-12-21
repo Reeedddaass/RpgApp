@@ -80,20 +80,22 @@ public abstract partial class Character : IDamageable
 
     [JsonInclude] public int UnspentPoints { get; private set; }
 
-    // ============= Calculated values =============
+    // ============= Values =============
     public int EffectiveStrength => Strength + GetRaceBonus().Str + GetClassBonus().Str;
     public int EffectiveDexterity => Dexterity + GetRaceBonus().Dex + GetClassBonus().Dex;
     public int EffectiveIntelligence => Intelligence + GetRaceBonus().Int + GetClassBonus().Int;
     public int EffectiveConstitution => Constitution + GetRaceBonus().Con + GetClassBonus().Con;
 
     public int MaxHp => 10 + EffectiveConstitution + Level * 5;
+    public int ProficiencyBonus => 2 + (Level - 1) / 4;
+    public int LevelDamageBonus => Level / 2;
 
     public abstract string ClassName { get; }
 
     public abstract int DamageDie { get; }
     public abstract int AttackBonus { get; }
     public virtual int CritThreshold => 20;
-    public virtual int Defense => 10 + GetModifier(EffectiveDexterity);
+    public virtual int Defense => 10 + GetModifier(EffectiveDexterity) + (Level - 1) / 4;
 
     // ============= Health =============
     [JsonInclude] public int CurrentHp { get; private set; }
