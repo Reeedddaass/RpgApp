@@ -14,14 +14,6 @@ public abstract partial class Character
 
     public abstract int CalculateDamage(Dice dice, bool isCritical);
 
-    public void Heal(int amount)
-    {
-        if (!IsAlive || amount <= 0)
-            return;
-
-        CurrentHp = Math.Min(MaxHp, CurrentHp + amount);
-    }
-
     public virtual void RestoreToFull()
     {
         CurrentHp = MaxHp;

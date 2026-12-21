@@ -16,18 +16,11 @@ public class Party
         Name = name;
     }
 
-    public Party(string name, string? description) : this(name)
-    {
-        Description = description;
-    }
-
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Party name is required.")]
     [StringLength(40, MinimumLength = 2, ErrorMessage = "Party name must be 2-40 characters long.")]
     public string Name { get; set; } = string.Empty;
-
-    [StringLength(200)] public string? Description { get; set; }
 
     public List<Character> Members { get; set; } = new();
 

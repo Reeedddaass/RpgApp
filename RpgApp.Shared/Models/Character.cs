@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using RpgApp.Shared.Enums;
-using RpgApp.Shared.Interfaces;
 
 namespace RpgApp.Shared.Models;
 
@@ -9,7 +8,7 @@ namespace RpgApp.Shared.Models;
 [JsonDerivedType(typeof(Warrior), "Warrior")]
 [JsonDerivedType(typeof(Mage), "Mage")]
 [JsonDerivedType(typeof(Rogue), "Rogue")]
-public abstract partial class Character : IDamageable
+public abstract partial class Character
 {
     // ============= Constants =============
     public const int MinLevel = 1;
@@ -102,14 +101,12 @@ public abstract partial class Character : IDamageable
 
     public bool IsAlive => CurrentHp > 0;
 
-    // ============= Dice rules =============
     public static int GetModifier(int stat)
     {
         var halfRounded = Math.Floor((stat - 10) / 2.0);
         return (int)halfRounded;
     }
 
-    // ============= Bonuses =============
     private (int Str, int Dex, int Int, int Con) GetRaceBonus()
     {
         return Race switch

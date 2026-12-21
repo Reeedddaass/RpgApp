@@ -305,9 +305,9 @@ else
         try
         {
             if (IsEditMode)
-                await Api.UpdateCharacterAsync(preview); // PUT
+                await Api.UpdateCharacterAsync(preview);
             else
-                await Api.CreateCharacterAsync(preview); // POST
+                await Api.CreateCharacterAsync(preview);
 
             await OnSaved.InvokeAsync();
         }

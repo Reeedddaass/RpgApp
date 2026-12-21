@@ -69,7 +69,6 @@ public class PartiesController : ControllerBase
             return NotFound();
 
         partyInDb.Name = party.Name;
-        partyInDb.Description = party.Description;
 
         await _db.SaveChangesAsync();
         return NoContent();
