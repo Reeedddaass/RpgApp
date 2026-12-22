@@ -17,8 +17,7 @@ namespace RpgApp.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 40, nullable: false),
-                    Description = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)
+                    Name = table.Column<string>(type: "TEXT", maxLength: 40, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -63,15 +62,14 @@ namespace RpgApp.Migrations
                     PartyId = table.Column<int>(type: "INTEGER", nullable: true),
                     Name = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
                     Race = table.Column<int>(type: "INTEGER", nullable: false),
-                    Gold = table.Column<double>(type: "REAL", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Level = table.Column<int>(type: "INTEGER", nullable: false),
                     Strength = table.Column<int>(type: "INTEGER", nullable: false),
                     Dexterity = table.Column<int>(type: "INTEGER", nullable: false),
                     Intelligence = table.Column<int>(type: "INTEGER", nullable: false),
                     Constitution = table.Column<int>(type: "INTEGER", nullable: false),
-                    CurrentHp = table.Column<int>(type: "INTEGER", nullable: false),
                     UnspentPoints = table.Column<int>(type: "INTEGER", nullable: false),
+                    CurrentHp = table.Column<int>(type: "INTEGER", nullable: false),
                     CharacterType = table.Column<string>(type: "TEXT", maxLength: 13, nullable: false),
                     Mana = table.Column<int>(type: "INTEGER", nullable: true),
                     ArmorRating = table.Column<int>(type: "INTEGER", nullable: true)
@@ -98,6 +96,8 @@ namespace RpgApp.Migrations
                     AttackerName = table.Column<string>(type: "TEXT", nullable: false),
                     AttackerClass = table.Column<string>(type: "TEXT", nullable: false),
                     TargetName = table.Column<string>(type: "TEXT", nullable: false),
+                    AttackerId = table.Column<int>(type: "INTEGER", nullable: false),
+                    TargetId = table.Column<int>(type: "INTEGER", nullable: false),
                     AttackRoll = table.Column<int>(type: "INTEGER", nullable: false),
                     AttackTotal = table.Column<int>(type: "INTEGER", nullable: false),
                     TargetDefense = table.Column<int>(type: "INTEGER", nullable: false),

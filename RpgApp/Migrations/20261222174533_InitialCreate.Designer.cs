@@ -11,8 +11,8 @@ using RpgApp.Data;
 namespace RpgApp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261221221732_RemoveUnusedColumns")]
-    partial class RemoveUnusedColumns
+    [Migration("20261222174533_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
